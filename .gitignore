@@ -1,0 +1,25 @@
+# dependencies
+node_modules
+
+# build output
+.next
+dist
+
+# turborepo cache
+.turbo
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# env files (keep the example committed)
+.env*
+!.env.example
+
+# logs
+*.log
+
+# editor / OS
+.idea
+.vscode
+.DS_Store
