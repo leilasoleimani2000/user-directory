@@ -47,7 +47,7 @@ export function UsersView({ users }: UsersViewProps) {
     setPage(1);
   }
 
-  function handleStatussChange(value: UserStatusFilter) {
+  function handleStatusChange(value: UserStatusFilter) {
     setStatus(value);
     setPage(1);
   }
@@ -64,7 +64,7 @@ export function UsersView({ users }: UsersViewProps) {
       <div className="flex flex-col gap-3 sm:flex-row">
         <SearchInput value={search} onChange={handleSearchChange} />
 
-        <StatusFilter value={status} onChange={handleStatussChange} />
+        <StatusFilter value={status} onChange={handleStatusChange} />
       </div>
 
       <p aria-live="polite" className="text-sm text-gray-500">
