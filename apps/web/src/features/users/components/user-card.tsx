@@ -25,7 +25,7 @@ export function UserCard({ user }: UserCardProps) {
       </div>
 
       <span
-        className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
+        className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium capitalize ${
           isActive
             ? "bg-green-50 text-green-700"
             : "bg-gray-100 text-gray-600"

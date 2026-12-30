@@ -1,13 +1,10 @@
 import { users } from "@/mocks/users";
-import { UserList } from "@/features/users/components/user-list";
+import { UsersView } from "@/features/users/components/users-view";
 
 export default function Home() {
   return (
-    <main>
-      <div className="mx-auto w-full max-w-3xl px-4 py-8">
-        <h1 className="mb-6 text-2xl font-bold">User Directory</h1>
-        <UserList users={users} />
-      </div>
+    <main className="min-h-screen bg-gray-50 px-4 py-10">
+      <UsersView users={users} />
     </main>
   );
 }
