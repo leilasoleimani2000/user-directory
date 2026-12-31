@@ -20,16 +20,18 @@ export function createUsersClient({ baseUrl }: UsersClientOptions) {
             });
 
             const normalizedBaseUrl = baseUrl.replace(/\/+$/, "");
-            const res = await fetch(`${normalizedBaseUrl}/users?${params.toString()}`, {
-                signal: options?.signal
-            })
+            const res = await fetch(`${normalizedBaseUrl}/users?${params.toString()}`,
+                {
+                    signal: options?.signal
+                })
 
             if (!res.ok) {
                 throw new Error(`Failed to fetch users: ${res.status}`);
             }
 
-            const data = await res.json();
 
+            const data: unknown = await res.json();
+            
             return usersPageSchema.parse(data);
         },
     };

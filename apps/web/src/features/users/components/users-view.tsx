@@ -1,46 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import type { User, UserStatusFilter } from "@repo/users";
+import type { UserStatusFilter } from "@repo/users";
 import { clientEnv } from "@/config/env/client";
 
 import { SearchInput } from "./search-input";
 import { StatusFilter } from "./status-filter";
 import { UserList } from "./user-list";
 import { Pagination } from "./pagination";
+import { useUsersQuery } from "../hooks/use-users-query";
 
-type UsersViewProps = {
-  users: User[];
-};
 
-export function UsersView({ users }: UsersViewProps) {
+export function UsersView() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<UserStatusFilter>("all");
   const [page, setPage] = useState(1);
 
-  const pageSize = clientEnv.pageSize;
-
-  const normalizedSearch = search.trim().toLowerCase();
-
-  const filteredUsers = users.filter((user) => {
-    const matchesSearch =
-      user.name.toLowerCase().includes(normalizedSearch) ||
-      user.email.toLowerCase().includes(normalizedSearch);
-
-    const matchesStatus =
-      status === "all" || user.status === status;
-
-    return matchesSearch && matchesStatus;
+  const { data, isPending, isError, error, isFetching } = useUsersQuery({
+    search,
+    status,
+    page,
+    pageSize: clientEnv.pageSize,
   });
-
-  const totalPages = Math.ceil(filteredUsers.length / pageSize);
-
-  const startIndex = (page - 1) * pageSize;
-
-  const paginatedUsers = filteredUsers.slice(
-    startIndex,
-    startIndex + pageSize,
-  );
 
   function handleSearchChange(value: string) {
     setSearch(value);
@@ -66,24 +47,32 @@ export function UsersView({ users }: UsersViewProps) {
 
         <StatusFilter value={status} onChange={handleStatusChange} />
       </div>
+      {isPending ? <p>Loading users...</p>
+        : isError ? <p>Error: {error.message}</p>
+          :
+          <>
+            <p aria-live="polite" className="text-sm text-gray-500">
+              {data.total} {data.total === 1 ? "user" : "users"} found
 
-      <p aria-live="polite" className="text-sm text-gray-500">
-        {filteredUsers.length} {filteredUsers.length === 1 ? "user" : "users"} found
-      </p>
+              {isFetching && " (Updating...)"}
+            </p>
 
-      {filteredUsers.length > 0 ? (
-        <UserList users={paginatedUsers} />
-      ) : (
-        <p className="py-8 text-center text-sm text-gray-500">No users found.</p>
-      )}
+            {data.items.length > 0 ? (
+              <UserList users={data.items} />
+            ) : (
+              <p className="py-8 text-center text-sm text-gray-500">No users found.</p>
+            )}
 
-      {totalPages > 0 && (
-        <Pagination
-          page={page}
-          totalPages={totalPages}
-          onPageChange={setPage}
-        />
-      )}
+            {data.totalPages > 0 && (
+              <Pagination
+                page={data.page}
+                totalPages={data.totalPages}
+                onPageChange={setPage}
+              />
+            )}
+          </>
+
+      }
     </div>
   );
 }
