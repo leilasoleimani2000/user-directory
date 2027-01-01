@@ -1,12 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import {
-  QueryClient,
-  QueryClientProvider,
-} from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-import type { ReactNode } from "react"
+import type { ReactNode } from "react";
 
 type QueryProviderProps = {
   children: ReactNode;
@@ -26,8 +23,6 @@ export function QueryProvider({ children }: QueryProviderProps) {
   );
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {children}
-    </QueryClientProvider>
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
 }

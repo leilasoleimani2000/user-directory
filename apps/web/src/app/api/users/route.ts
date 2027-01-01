@@ -1,72 +1,58 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import {
-    usersQuerySchema,
-    type UsersPage,
-} from "@repo/users";
+import { usersQuerySchema, type UsersPage } from "@repo/users";
 
 import { users } from "@/mocks/users";
 import { serverEnv } from "@/config/env/server";
 
-
 export async function GET(request: NextRequest) {
+  const queryParams = Object.fromEntries(request.nextUrl.searchParams);
 
-    const queryParams = Object.fromEntries(
-        request.nextUrl.searchParams,
+  const result = usersQuerySchema.safeParse(queryParams);
+
+  if (!result.success) {
+    return Response.json(
+      {
+        error: z.prettifyError(result.error),
+      },
+      { status: 400 },
     );
+  }
 
-    const result = usersQuerySchema.safeParse(queryParams);
+  const { search, status, page, pageSize } = result.data;
 
-    if (!result.success) {
-        return Response.json(
-            {
-                error: z.prettifyError(result.error),
-            },
-            { status: 400 },
-        );
-    }
+  const normalizedSearch = search.trim().toLowerCase();
 
-    const { search, status, page, pageSize } = result.data;
+  // Filter users
+  const filteredUsers = users.filter((user) => {
+    const matchesSearch =
+      user.name.toLowerCase().includes(normalizedSearch) ||
+      user.email.toLowerCase().includes(normalizedSearch);
 
-    const normalizedSearch = search.trim().toLowerCase();
+    const matchesStatus = status === "all" || user.status === status;
 
-    // Filter users
-    const filteredUsers = users.filter((user) => {
-        const matchesSearch =
-            user.name.toLowerCase().includes(normalizedSearch) ||
-            user.email.toLowerCase().includes(normalizedSearch);
+    return matchesSearch && matchesStatus;
+  });
 
-        const matchesStatus =
-            status === "all" || user.status === status;
+  // Pagination
+  const total = filteredUsers.length;
 
-        return matchesSearch && matchesStatus;
-    });
+  const totalPages = Math.ceil(total / pageSize);
 
+  const startIndex = (page - 1) * pageSize;
 
-    // Pagination
-    const total = filteredUsers.length;
+  const items = filteredUsers.slice(startIndex, startIndex + pageSize);
 
-    const totalPages = Math.ceil(total / pageSize);
+  // Mock API delay
+  await new Promise((resolve) => setTimeout(resolve, serverEnv.mockApiDelayMs));
 
-    const startIndex = (page - 1) * pageSize;
+  const body: UsersPage = {
+    items,
+    page,
+    pageSize,
+    total,
+    totalPages,
+  };
 
-    const items = filteredUsers.slice(
-        startIndex,
-        startIndex + pageSize,
-    );
-
-    // Mock API delay
-    await new Promise((resolve) =>
-        setTimeout(resolve, serverEnv.mockApiDelayMs),
-    );
-
-    const body: UsersPage = {
-        items,
-        page,
-        pageSize,
-        total,
-        totalPages,
-    };
-
-    return Response.json(body);
+  return Response.json(body);
 }

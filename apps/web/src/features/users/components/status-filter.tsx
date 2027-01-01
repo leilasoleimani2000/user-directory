@@ -1,7 +1,4 @@
-import {
-  userStatusFilterSchema,
-  type UserStatusFilter,
-} from "@repo/users";
+import { userStatusFilterSchema, type UserStatusFilter } from "@repo/users";
 
 type StatusFilterProps = {
   value: UserStatusFilter;
@@ -23,7 +20,11 @@ export function StatusFilter({ value, onChange }: StatusFilterProps) {
       >
         {userStatusFilterSchema.options.map((status) => (
           <option key={status} value={status}>
-            {status === "all" ? "All statuses" : status === "active" ? "Active" : "Inactive"}
+            {status === "all"
+              ? "All statuses"
+              : status === "active"
+                ? "Active"
+                : "Inactive"}
           </option>
         ))}
       </select>

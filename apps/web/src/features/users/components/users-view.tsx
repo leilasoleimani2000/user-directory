@@ -19,11 +19,10 @@ export function UsersView() {
   const { query, setQuery } = useUsersUrlState();
   const [search, setSearch] = useState(query.search);
 
-  const { data, isPending, isError, isFetching, refetch } =
-    useUsersQuery({
-      ...query,
-      pageSize: clientEnv.pageSize,
-    });
+  const { data, isPending, isError, isFetching, refetch } = useUsersQuery({
+    ...query,
+    pageSize: clientEnv.pageSize,
+  });
 
   function handleSearchChange(value: string) {
     setSearch(value);
@@ -41,7 +40,7 @@ export function UsersView() {
     });
   }
 
-   function handleClearFilters() {
+  function handleClearFilters() {
     setSearch("");
     setQuery({
       search: "",
@@ -50,26 +49,17 @@ export function UsersView() {
     });
   }
 
-
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5">
       <div>
         <h1 className="text-2xl font-bold">Users</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Browse and search users
-        </p>
+        <p className="mt-1 text-sm text-gray-500">Browse and search users</p>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <SearchInput
-          value={search}
-          onChange={handleSearchChange}
-        />
+        <SearchInput value={search} onChange={handleSearchChange} />
 
-        <StatusFilter
-          value={query.status}
-          onChange={handleStatusChange}
-        />
+        <StatusFilter value={query.status} onChange={handleStatusChange} />
       </div>
 
       {isPending ? (
@@ -84,7 +74,7 @@ export function UsersView() {
           </p>
 
           {data.total === 0 ? (
-             <EmptyState onClear={handleClearFilters} />
+            <EmptyState onClear={handleClearFilters} />
           ) : data.items.length === 0 ? (
             <div className="py-8 text-center text-sm text-gray-500">
               <p>This page is empty.</p>
@@ -104,9 +94,7 @@ export function UsersView() {
             <Pagination
               page={query.page}
               totalPages={data.totalPages}
-              onPageChange={(nextPage) =>
-                setQuery({ page: nextPage })
-              }
+              onPageChange={(nextPage) => setQuery({ page: nextPage })}
             />
           )}
         </>

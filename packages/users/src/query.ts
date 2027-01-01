@@ -1,7 +1,10 @@
-import { z } from "zod"
-import { userStatusSchema } from "./user"
+import { z } from "zod";
+import { userStatusSchema } from "./user";
 
-export const userStatusFilterSchema = z.enum(["all", ...userStatusSchema.options])
+export const userStatusFilterSchema = z.enum([
+  "all",
+  ...userStatusSchema.options,
+]);
 export type UserStatusFilter = z.infer<typeof userStatusFilterSchema>;
 
 export const usersQuerySchema = z.object({
@@ -10,6 +13,5 @@ export const usersQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   pageSize: z.coerce.number().int().positive().max(100).default(10),
 });
-
 
 export type UsersQuery = z.infer<typeof usersQuerySchema>;

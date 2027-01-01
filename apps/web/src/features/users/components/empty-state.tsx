@@ -5,13 +5,9 @@ type EmptyStateProps = {
 export function EmptyState({ onClear }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-white p-8 text-center">
-      <p className="font-semibold text-gray-800">
-        No users found
-      </p>
+      <p className="font-semibold text-gray-800">No users found</p>
 
-      <p className="text-sm text-gray-500">
-        Try a different search or filter.
-      </p>
+      <p className="text-sm text-gray-500">Try a different search or filter.</p>
 
       <button
         type="button"
