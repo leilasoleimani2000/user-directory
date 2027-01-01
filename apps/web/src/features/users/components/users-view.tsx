@@ -49,6 +49,13 @@ export function UsersView() {
     });
   }
 
+  function handlePageChange(nextPage: number) {
+    setQuery({
+      page: nextPage,
+    });
+    window.scrollTo({ top: 0 });
+  }
+
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5">
       <div>
@@ -94,7 +101,7 @@ export function UsersView() {
             <Pagination
               page={query.page}
               totalPages={data.totalPages}
-              onPageChange={(nextPage) => setQuery({ page: nextPage })}
+              onPageChange={handlePageChange}
             />
           )}
         </>

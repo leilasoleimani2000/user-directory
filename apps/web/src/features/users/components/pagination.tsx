@@ -4,11 +4,29 @@ type PaginationProps = {
   onPageChange: (page: number) => void;
 };
 
+const buttonClass =
+  "rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent";
+
 export function Pagination({
   page,
   totalPages,
   onPageChange,
 }: PaginationProps) {
+  const isFirst = page <= 1;
+  const isLast = page >= totalPages;
+
+  // aria-disabled instead of disabled, so keyboard focus is not lost
+  // when the user reaches the first or last page
+  function goToPrevious() {
+    if (isFirst) return;
+    onPageChange(page - 1);
+  }
+
+  function goToNext() {
+    if (isLast) return;
+    onPageChange(page + 1);
+  }
+
   return (
     <nav
       aria-label="Pagination"
@@ -16,9 +34,9 @@ export function Pagination({
     >
       <button
         type="button"
-        disabled={page === 1}
-        onClick={() => onPageChange(page - 1)}
-        className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+        aria-disabled={isFirst}
+        onClick={goToPrevious}
+        className={buttonClass}
       >
         Previous
       </button>
@@ -29,9 +47,9 @@ export function Pagination({
 
       <button
         type="button"
-        disabled={page >= totalPages}
-        onClick={() => onPageChange(page + 1)}
-        className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+        aria-disabled={isLast}
+        onClick={goToNext}
+        className={buttonClass}
       >
         Next
       </button>
