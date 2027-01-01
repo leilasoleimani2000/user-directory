@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import type { UserStatusFilter } from "@repo/users";
 
 import { clientEnv } from "@/config/env/client";
@@ -15,9 +15,18 @@ import { UsersListSkeleton } from "./users-list-skeleton";
 import { ErrorState } from "./error-state";
 import { EmptyState } from "./empty-state";
 
+const SEARCH_DEBOUNCE_MS = 300;
+
 export function UsersView() {
   const { query, setQuery } = useUsersUrlState();
   const [search, setSearch] = useState(query.search);
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(debounceRef.current);
+    };
+  }, []);
 
   const { data, isPending, isError, isFetching, refetch } = useUsersQuery({
     ...query,
@@ -27,10 +36,14 @@ export function UsersView() {
   function handleSearchChange(value: string) {
     setSearch(value);
 
-    setQuery({
-      search: value,
-      page: 1,
-    });
+    clearTimeout(debounceRef.current);
+
+    debounceRef.current = setTimeout(() => {
+      setQuery({
+        search: value,
+        page: 1,
+      });
+    }, SEARCH_DEBOUNCE_MS);
   }
 
   function handleStatusChange(value: UserStatusFilter) {
@@ -41,6 +54,8 @@ export function UsersView() {
   }
 
   function handleClearFilters() {
+    clearTimeout(debounceRef.current);
+
     setSearch("");
     setQuery({
       search: "",

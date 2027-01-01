@@ -12,7 +12,7 @@ export function useUsersUrlState() {
   const query = result.success ? result.data : defaultQuery;
 
   function setQuery(updates: Partial<UsersQuery>) {
-    const params = new URLSearchParams(searchParams);
+    const params = new URLSearchParams(window.location.search);
 
     for (const [key, value] of Object.entries(updates)) {
       const isDefault = value === defaultQuery[key as keyof UsersQuery];
