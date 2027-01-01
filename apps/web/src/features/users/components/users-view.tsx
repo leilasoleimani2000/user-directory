@@ -11,12 +11,15 @@ import { UserList } from "./user-list";
 import { Pagination } from "./pagination";
 import { useUsersQuery } from "../hooks/use-users-query";
 import { useUsersUrlState } from "../hooks/use-users-url-state";
+import { UsersListSkeleton } from "./users-list-skeleton";
+import { ErrorState } from "./error-state";
+import { EmptyState } from "./empty-state";
 
 export function UsersView() {
   const { query, setQuery } = useUsersUrlState();
   const [search, setSearch] = useState(query.search);
 
-  const { data, isPending, isError, error, isFetching } =
+  const { data, isPending, isError, isFetching, refetch } =
     useUsersQuery({
       ...query,
       pageSize: clientEnv.pageSize,
@@ -37,6 +40,16 @@ export function UsersView() {
       page: 1,
     });
   }
+
+   function handleClearFilters() {
+    setSearch("");
+    setQuery({
+      search: "",
+      status: "all",
+      page: 1,
+    });
+  }
+
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5">
@@ -60,9 +73,9 @@ export function UsersView() {
       </div>
 
       {isPending ? (
-        <p>Loading users...</p>
+        <UsersListSkeleton />
       ) : isError ? (
-        <p>Error: {error.message}</p>
+        <ErrorState onRetry={() => void refetch()} />
       ) : (
         <>
           <p aria-live="polite" className="text-sm text-gray-500">
@@ -71,9 +84,7 @@ export function UsersView() {
           </p>
 
           {data.total === 0 ? (
-            <p className="py-8 text-center text-sm text-gray-500">
-              No users found.
-            </p>
+             <EmptyState onClear={handleClearFilters} />
           ) : data.items.length === 0 ? (
             <div className="py-8 text-center text-sm text-gray-500">
               <p>This page is empty.</p>
