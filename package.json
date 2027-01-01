@@ -5,6 +5,7 @@
   "scripts": {
     "lint": "turbo run lint",
     "build": "turbo run build",
+    "start": "turbo run start",
     "dev": "turbo run dev",
     "typecheck": "turbo run typecheck",
     "format": "prettier --write .",

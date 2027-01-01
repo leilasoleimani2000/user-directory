@@ -12,7 +12,15 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["MOCK_API_DELAY_MS"]
+      "env": ["MOCK_API_DELAY_MS"],
+      "passThroughEnv": ["PORT"]
+    },
+    "start": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true,
+      "env": ["MOCK_API_DELAY_MS"],
+      "passThroughEnv": ["PORT"]
     }
   }
 }
